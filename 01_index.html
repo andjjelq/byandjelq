@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>byandjela</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;600&family=Cormorant+Garamond:ital,wght@0,300;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+ 
+    :root {
+      --black: #080808;
+      --white: #f0ede8;
+      --accent: #c2f542;
+      --gray: #888;
+    }
+ 
+    html { scroll-behavior: smooth; }
+ 
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 300;
+      cursor: none;
+      overflow-x: hidden;
+    }
+ 
+    /* Custom cursor */
+    .cursor {
+      position: fixed;
+      width: 8px; height: 8px;
+      background: var(--white);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+    }
+    .cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1px solid rgba(240,237,232,0.4);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.12s ease-out, width 0.3s, height 0.3s;
+    }
+ 
+    /* ─── HEADER ─── */
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 48px;
+      mix-blend-mode: difference;
+    }
+ 
+    .logo {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 200;
+      font-size: 1.15rem;
+      letter-spacing: 0.28em;
+      text-transform: lowercase;
+      color: var(--white);
+      text-decoration: none;
+    }
+ 
+    /* Hamburger */
+    .menu-btn {
+      background: none;
+      border: none;
+      cursor: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 4px;
+    }
+    .menu-btn span {
+      display: block;
+      width: 28px;
+      height: 1px;
+      background: var(--white);
+      transition: transform 0.4s, opacity 0.4s;
+      transform-origin: center;
+    }
+    .menu-btn.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .menu-btn.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .menu-btn.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+ 
+    /* Nav overlay */
+    .nav-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--black);
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      clip-path: circle(0% at calc(100% - 72px) 54px);
+      transition: clip-path 0.7s cubic-bezier(0.77,0,0.18,1);
+    }
+    .nav-overlay.open {
+      clip-path: circle(150% at calc(100% - 72px) 54px);
+    }
+    .nav-overlay nav {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      text-align: center;
+    }
+    .nav-overlay nav a {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-weight: 300;
+      font-size: clamp(2.5rem, 7vw, 5rem);
+      color: var(--white);
+      text-decoration: none;
+      letter-spacing: 0.04em;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.4s, transform 0.4s, color 0.3s;
+    }
+    .nav-overlay.open nav a {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .nav-overlay.open nav a:nth-child(1) { transition-delay: 0.2s; }
+    .nav-overlay.open nav a:nth-child(2) { transition-delay: 0.28s; }
+    .nav-overlay.open nav a:nth-child(3) { transition-delay: 0.36s; }
+    .nav-overlay.open nav a:nth-child(4) { transition-delay: 0.44s; }
+    .nav-overlay nav a:hover { color: var(--accent); }
+ 
+    /* ─── HERO / VIDEO ─── */
+    #hero {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+ 
+    #bg-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.7;
+    }
+ 
+    /* placeholder when no video */
+    .video-placeholder {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #111 0%, #1a1a1a 40%, #0d0d0d 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .video-placeholder p {
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      color: #444;
+      text-transform: uppercase;
+    }
+ 
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(8,8,8,0.85) 0%, rgba(8,8,8,0.1) 60%, transparent 100%);
+    }
+ 
+    .hero-bottom {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 0 48px 52px;
+    }
+ 
+    .hero-tagline {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-weight: 300;
+      font-size: clamp(1.1rem, 2.5vw, 1.6rem);
+      color: var(--white);
+      opacity: 0.85;
+      max-width: 340px;
+      line-height: 1.5;
+      letter-spacing: 0.02em;
+    }
+ 
+    .hero-cta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 16px;
+    }
+ 
+    .scroll-line {
+      width: 1px;
+      height: 60px;
+      background: linear-gradient(to bottom, transparent, var(--accent));
+      animation: lineGrow 2s ease-in-out infinite alternate;
+    }
+    @keyframes lineGrow {
+      from { transform: scaleY(0.4); opacity: 0.4; }
+      to   { transform: scaleY(1);   opacity: 1; }
+    }
+ 
+    .btn-portfolio {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 300;
+      font-size: 0.72rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--white);
+      text-decoration: none;
+      border: 1px solid rgba(240,237,232,0.35);
+      padding: 14px 28px;
+      transition: border-color 0.3s, color 0.3s, background 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-portfolio::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s cubic-bezier(0.77,0,0.18,1);
+      z-index: -1;
+    }
+    .btn-portfolio:hover { color: var(--black); border-color: var(--accent); }
+    .btn-portfolio:hover::before { transform: scaleX(1); }
+ 
+    /* ─── O MENI ─── */
+    #about {
+    padding: 0;
+    max-width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+}
+
+.about-content {
+    padding: 100px 64px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.about-image-wrap {
+    position: relative;
+    overflow: hidden;
+    min-height: 600px;
+}
+
+.about-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 120%;
+    object-fit: cover;
+    top: -10%;
+    will-change: transform;
+}
+
+.about-img-placeholder {
+     display: none;
+}
+
+.about-stats-inline {
+    display: flex;
+    gap: 48px;
+    margin-top: 48px;
+}
+ 
+    .about-label {
+      font-size: 1.8rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #c2f542;
+      margin-bottom: 24px;
+      font-weight: 600;
+    }
+ 
+    .about-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      line-height: 1.2;
+      margin-bottom: 36px;
+      color: var(--white);
+    }
+ 
+    .about-text {
+      font-size: 0.9rem;
+      line-height: 1.9;
+      color: rgba(240,237,232,0.7);
+      font-weight: 300;
+    }
+    .about-text + .about-text { margin-top: 18px; }
+ 
+    .about-stats {
+      display: none;
+    }
+ 
+    .stat-item {
+      border-left: 1px solid var(--accent);
+      padding-left: 24px;
+    }
+    .stat-number {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      font-size: 3.5rem;
+      line-height: 1;
+      color: var(--white);
+    }
+    .stat-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gray);
+      margin-top: 8px;
+    }
+ 
+    /* ─── KONTAKT ─── */
+    #contact {
+       padding: 100px 48px 120px;
+       max-width: 700px;
+       margin: 0 auto;
+       text-align: center
+    }
+ 
+    .contact-label {
+      font-size: 1.8rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #c2f542;
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+ 
+    .contact-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      line-height: 1.2;
+      margin-bottom: 56px;
+    }
+ 
+    .form-group {
+      margin-bottom: 32px;
+      position: relative;
+    }
+ 
+    .form-group label {
+      display: block;
+      font-size: 0.65rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gray);
+      margin-bottom: 10px;
+    }
+ 
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(240,237,232,0.2);
+      padding: 10px 0;
+      color: var(--white);
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 300;
+      font-size: 0.9rem;
+      letter-spacing: 0.05em;
+      outline: none;
+      transition: border-color 0.3s;
+      resize: none;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus {
+      border-color: var(--accent);
+    }
+    .form-group textarea { min-height: 100px; }
+ 
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+    }
+ 
+    .btn-send {
+      background: none;
+      border: 1px solid rgba(240,237,232,0.35);
+      color: var(--white);
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 300;
+      font-size: 0.72rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      padding: 16px 40px;
+      cursor: none;
+      margin-top: 16px;
+      position: relative;
+      overflow: hidden;
+      transition: color 0.3s, border-color 0.3s;
+    }
+    .btn-send::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s cubic-bezier(0.77,0,0.18,1);
+      z-index: -1;
+    }
+    .btn-send:hover { color: var(--black); border-color: var(--accent); }
+    .btn-send:hover::before { transform: scaleX(1); }
+ 
+    .form-msg {
+      margin-top: 20px;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      min-height: 20px;
+    }
+ 
+    /* ─── DIVIDER ─── */
+    .divider {
+      width: 1px;
+      height: 80px;
+      background: linear-gradient(to bottom, transparent, rgba(200,169,110,0.4), transparent);
+      margin: 0 auto;
+    }
+ 
+    /* ─── FOOTER ─── */
+    footer {
+      padding: 40px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(240,237,232,0.07);
+    }
+    footer p {
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      color: #444;
+      text-transform: uppercase;
+    }
+ 
+    /* ─── FADE IN OBSERVER ─── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+ 
+    @media (max-width: 768px) {
+      header { padding: 24px 24px; }
+      #about { grid-template-columns: 1fr; gap: 48px; padding: 80px 24px; }
+      #contact { padding: 80px 24px 100px; }
+      .hero-bottom { padding: 0 24px 40px; flex-direction: column; align-items: flex-start; gap: 24px; }
+      .hero-cta { flex-direction: row; align-items: center; }
+      .form-row { grid-template-columns: 1fr; gap: 0; }
+      footer { flex-direction: column; gap: 12px; text-align: center; }
+    }
+    .contact-sub {
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: rgba(240,237,232,0.65);
+    font-weight: 300;
+    margin-bottom: 48px;
+  }
+  </style>
+</head>
+<body>
+ 
+  <!-- Custom Cursor -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+ 
+  <!-- Header -->
+  <header>
+    <a href="#" class="logo">byandjela</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Meni">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+ 
+  <!-- Nav Overlay -->
+  <div class="nav-overlay" id="navOverlay">
+    <nav>
+      <a href="#hero" onclick="closeMenu()">Početna</a>
+      <a href="#about" onclick="closeMenu()">O meni</a>
+      <a href="02_portfolio.html" onclick="closeMenu()">Portfolio</a>
+      <a href="#contact" onclick="closeMenu()">Kontakt</a>
+    </nav>
+  </div>
+ 
+  <!-- Video u pozadini -->
+  <section id="hero">
+    <video id="bg-video" autoplay muted loop playsinline>
+      <source src="byandjela.mp4" type="video/mp4">
+    </video>
+ 
+    <!-- Prikazuje se ako video ne učita -->
+    <div class="video-placeholder" id="videoPlaceholder">
+      <p>Postavi video fajl → your-video.mp4</p>
+    </div>
+ 
+    <div class="hero-overlay"></div>
+ 
+    <div class="hero-bottom">
+      <p class="hero-tagline">Ono što radim govori umesto mene.</p>
+      <div class="hero-cta">
+        <div class="scroll-line"></div>
+        <a href="02_portfolio.html" class="btn-portfolio">Portfolio</a>
+      </div>
+    </div>
+  </section>
+ 
+  <!-- O meni selekcija -->
+<section id="about">
+  <div class="about-content reveal">
+    <p class="about-label">O meni</p>
+    <p class="about-text">
+      Od malena sam imala posebnu ljubav prema kameri i stvaranju priča kroz objektiv. Ono što je nekada bio samo san – danas je realnost koju svakodnevno živim i razvijam.
+    </p>
+    <p class="about-text">
+      Moje ime je Anđela Smajić, imam 20 godina i bavim se kreativnim radom koji obuhvata video montažu, fotografisanje i snimanje.<br>Pre tačno dve godine započela sam svoj put kao video editor i od tada sam imala priliku da radim na preko 50 različitih projekata. Tokom tog vremena razvila sam vještine koje su mi omogućile da svoj rad podignem na viši nivo.
+    </p>
+    <div class="about-stats-inline">
+      <div class="stat-item"><div class="stat-number">50+</div><div class="stat-label">Projekata</div></div>
+      <div class="stat-item"><div class="stat-number">2</div><div class="stat-label">Godine iskustva</div></div>
+      <div class="stat-item"><div class="stat-number">∞</div><div class="stat-label">Kreativnih ideja</div></div>
+    </div>
+  </div>
+  <div class="about-image-wrap reveal">
+    <img src="andjela.jpeg" alt="Anđela" class="about-img"
+     onerror="this.style.display='none'">
+    <div class="about-img-placeholder">A</div>
+  </div>
+</section>
+ 
+  <div class="divider"></div>
+ 
+  <!-- Kontakt selekcija -->
+  <section id="contact">
+    <p class="contact-label reveal">Kontakt</p>
+    <p class="contact-sub reveal">Ako imate bilo kakva pitanja ili želite više informacija, slobodno ispunite kontakt formu ispod.<br>Biće mi drago da vam odgovorim i pružim sve potrebne informacije.</p>
+ 
+    <form id="contactForm" onsubmit="sendForm(event)">
+      <div class="form-row">
+        <div class="form-group reveal">
+          <label for="ime">Ime</label>
+          <input type="text" id="ime" name="ime" required autocomplete="off" />
+        </div>
+        <div class="form-group reveal">
+          <label for="prezime">Prezime</label>
+          <input type="text" id="prezime" name="prezime" required autocomplete="off" />
+        </div>
+      </div>
+      <div class="form-group reveal">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required autocomplete="off" />
+      </div>
+      <div class="form-group reveal">
+        <label for="poruka">Poruka</label>
+        <textarea id="poruka" name="poruka" rows="4" required></textarea>
+      </div>
+      <button type="submit" class="btn-send">Pošaljite</button>
+      <p class="form-msg" id="formMsg"></p>
+    </form>
+  </section>
+ 
+  <!-- Footer -->
+  <footer>
+    <p>© 2026 byandjela</p>
+    <p>Anđela Smajić</p>
+  </footer>
+ 
+  <script>
+    // ─── Kursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+    function animCursor() {
+      cursor.style.left = mx + 'px';
+      cursor.style.top  = my + 'px';
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px';
+      ring.style.top  = ry + 'px';
+      requestAnimationFrame(animCursor);
+    }
+    animCursor();
+    document.querySelectorAll('a, button, input, textarea').forEach(el => {
+      el.addEventListener('mouseenter', () => { cursor.style.width = '16px'; cursor.style.height = '16px'; ring.style.width = '56px'; ring.style.height = '56px'; });
+      el.addEventListener('mouseleave', () => { cursor.style.width = '8px'; cursor.style.height = '8px'; ring.style.width = '36px'; ring.style.height = '36px'; });
+    });
+ 
+    // ─── Menu
+    const btn = document.getElementById('menuBtn');
+    const overlay = document.getElementById('navOverlay');
+    btn.addEventListener('click', () => {
+      btn.classList.toggle('open');
+      overlay.classList.toggle('open');
+    });
+    function closeMenu() {
+      btn.classList.remove('open');
+      overlay.classList.remove('open');
+    }
+ 
+    // ─── Video placeholder
+    const vid = document.getElementById('bg-video');
+    const placeholder = document.getElementById('videoPlaceholder');
+    vid.addEventListener('canplay', () => { placeholder.style.display = 'none'; });
+ 
+    // ─── Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+    }, { threshold: 0.15 });
+    reveals.forEach(el => obs.observe(el));
+ 
+    // ─── Contact form (Formspree)
+    async function sendForm(e) {
+      e.preventDefault();
+      const msg = document.getElementById('formMsg');
+      const btn = e.target.querySelector('.btn-send');
+      btn.textContent = 'Šalje se...';
+ 
+      const data = {
+        ime: document.getElementById('ime').value,
+        prezime: document.getElementById('prezime').value,
+        email: document.getElementById('email').value,
+        poruka: document.getElementById('poruka').value,
+      };
+      try {
+        const res = await fetch('https://formspree.io/f/mreopnbr',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        if (res.ok) {
+          msg.textContent = 'Poruka je uspješno poslata. ';
+          e.target.reset();
+        } else {
+          msg.textContent = 'Greška pri slanju. Pokušajte ponovo.';
+        }
+      } catch {
+        msg.textContent = 'Nema konekcije. Pokušajte ponovo.';
+      }
+      btn.textContent = 'Pošaljite';
+    }
+    const aboutImg = document.querySelector('.about-img');
+    window.addEventListener('scroll', () => {
+    if (!aboutImg) return;
+    const section = document.getElementById('about');
+    const offset = (window.scrollY - section.offsetTop) * 0.2;
+    aboutImg.style.transform = `translateY(${offset}px)`;
+});
+  </script>
+</body>
+</html>
+ 
